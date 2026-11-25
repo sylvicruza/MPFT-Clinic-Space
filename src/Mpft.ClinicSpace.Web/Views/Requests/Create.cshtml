@@ -1,0 +1,150 @@
+@model CreateRequestInput
+@{ ViewData["Title"] = "New clinical space request"; }
+<a class="back-link" asp-action="Index">Back to my requests</a>
+<h1>New clinical space request</h1>
+<form asp-action="Create" method="post" class="request-form"
+      data-sites-url="@Url.Action("Sites")" data-buildings-url="@Url.Action("Buildings")">
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="validation-summary" role="alert" tabindex="-1" id="request-errors">
+            <h2>Check the form before submitting</h2>
+            <ul>
+                @foreach (var item in ViewData.ModelState)
+                {
+                    var inputId = item.Key switch
+                    {
+                        nameof(Model.RequiresSink) => "sink-yes",
+                        nameof(Model.RequiresClinicalCouch) => "couch-yes",
+                        _ => item.Key
+                    };
+                    foreach (var error in item.Value.Errors)
+                    {
+                        <li>
+                            @if (inputId.Length > 0)
+                            {
+                                <a href="#@inputId">@error.ErrorMessage</a>
+                            }
+                            else
+                            {
+                                @error.ErrorMessage
+                            }
+                        </li>
+                    }
+                }
+            </ul>
+        </div>
+    }
+    <section class="panel">
+        <h2>Requester and budget</h2>
+        <dl class="requester-summary summary">
+            <div><dt>Requester</dt><dd>@Model.RequesterName</dd></div>
+            <div><dt>Requester email</dt><dd>@Model.RequesterEmail</dd></div>
+        </dl>
+        <div class="form-grid">
+            <div class="field">
+                <label asp-for="CostCode"></label>
+                <input asp-for="CostCode" class="form-control" required maxlength="50" aria-describedby="cost-error" />
+                <span asp-validation-for="CostCode" class="field-error" id="cost-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="BudgetHolderName"></label>
+                <input asp-for="BudgetHolderName" class="form-control" required maxlength="150" aria-describedby="holder-error" />
+                <span asp-validation-for="BudgetHolderName" class="field-error" id="holder-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="BudgetHolderEmail"></label>
+                <input asp-for="BudgetHolderEmail" type="email" class="form-control" required maxlength="254" aria-describedby="email-error" />
+                <span asp-validation-for="BudgetHolderEmail" class="field-error" id="email-error"></span>
+            </div>
+        </div>
+    </section>
+    <section class="panel">
+        <h2>Location and timing</h2>
+        <div class="form-grid">
+            <div class="field">
+                <label asp-for="RegionId"></label>
+                <select asp-for="RegionId" asp-items="Model.Regions" class="form-select" required aria-describedby="region-error">
+                    <option value="">Choose a region</option>
+                </select>
+                <span asp-validation-for="RegionId" class="field-error" id="region-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="SiteId"></label>
+                <select asp-for="SiteId" asp-items="Model.Sites" class="form-select" required aria-describedby="site-error">
+                    <option value="">Choose a site</option>
+                </select>
+                <span asp-validation-for="SiteId" class="field-error" id="site-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="BuildingId"></label>
+                <select asp-for="BuildingId" asp-items="Model.Buildings" class="form-select" required aria-describedby="building-error">
+                    <option value="">Choose a building</option>
+                </select>
+                <span asp-validation-for="BuildingId" class="field-error" id="building-error"></span>
+            </div>
+        </div>
+        <p id="location-status" class="hint mb-0" role="status"></p>
+        <noscript><p class="hint">After choosing a region or site, use Update location options below the form.</p></noscript>
+        <p class="hint mt-3" id="time-hint">Enter dates and times in UK local time.</p>
+        <div class="form-grid dates">
+            <div class="field">
+                <label asp-for="StartsLocal"></label>
+                <input asp-for="StartsLocal" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control"
+                       required aria-describedby="time-hint start-error" />
+                <span asp-validation-for="StartsLocal" class="field-error" id="start-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="EndsLocal"></label>
+                <input asp-for="EndsLocal" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control"
+                       required aria-describedby="time-hint end-error" />
+                <span asp-validation-for="EndsLocal" class="field-error" id="end-error"></span>
+            </div>
+        </div>
+    </section>
+    <section class="panel">
+        <h2>Space requirements</h2>
+        <div class="form-grid dates">
+            <fieldset class="field" aria-describedby="sink-error">
+                <legend>Do you need a sink?</legend>
+                <div class="choice-row">
+                    <label for="sink-yes"><input asp-for="RequiresSink" id="sink-yes" type="radio" value="true" required /> Yes</label>
+                    <label for="sink-no"><input asp-for="RequiresSink" id="sink-no" type="radio" value="false" /> No</label>
+                </div>
+                <span asp-validation-for="RequiresSink" class="field-error" id="sink-error"></span>
+            </fieldset>
+            <fieldset class="field" aria-describedby="couch-error">
+                <legend>Do you need a clinical couch?</legend>
+                <div class="choice-row">
+                    <label for="couch-yes"><input asp-for="RequiresClinicalCouch" id="couch-yes" type="radio" value="true" required /> Yes</label>
+                    <label for="couch-no"><input asp-for="RequiresClinicalCouch" id="couch-no" type="radio" value="false" /> No</label>
+                </div>
+                <span asp-validation-for="RequiresClinicalCouch" class="field-error" id="couch-error"></span>
+            </fieldset>
+        </div>
+        <div class="field">
+            <label asp-for="AdditionalRequirements"></label>
+            <p class="hint" id="notes-hint">Do not include patient names or other patient information.</p>
+            <textarea asp-for="AdditionalRequirements" class="form-control" rows="3" maxlength="1000"
+                      aria-describedby="notes-hint notes-error"></textarea>
+            <span asp-validation-for="AdditionalRequirements" class="field-error" id="notes-error"></span>
+        </div>
+    </section>
+    <section class="panel">
+        <h2>Terms and conditions</h2>
+        <p>Acceptance records a decision on the request. A room reservation is outside this exercise.</p>
+        <label class="terms-choice">
+            <input asp-for="AcceptsTerms" required aria-describedby="terms-error" />
+            I accept the exercise terms and conditions.
+        </label>
+        <span asp-validation-for="AcceptsTerms" class="field-error" id="terms-error"></span>
+    </section>
+    <div class="button-row">
+        <button type="submit" class="btn btn-primary" id="submit-request">Submit request</button>
+        <button type="submit" name="intent" value="locations" formnovalidate class="btn btn-outline-primary" id="update-locations">
+            Update location options
+        </button>
+    </div>
+</form>
+@section Scripts {
+    <script src="~/js/request-locations.js" asp-append-version="true" defer></script>
+}

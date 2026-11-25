@@ -1,0 +1,8 @@
+@model RequestDetails
+@{ ViewData["Title"] = $"Request #{Model.Id}"; }
+<a class="back-link" asp-action="Index">Back to my requests</a>
+<div class="page-heading">
+    <h1>Request #@Model.Id</h1>
+    <partial name="_RequestStatus" model="Model.Status" />
+</div>
+<partial name="_RequestDetails" model="Model" />

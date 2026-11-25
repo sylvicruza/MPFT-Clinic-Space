@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] · MPFT Clinic Space</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/clinic.css" asp-append-version="true" />
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <header class="service-header">
+        <div class="shell masthead">
+            <a class="service-name" asp-controller="Home" asp-action="Index">MPFT Clinic Space</a>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <nav aria-label="Main navigation" class="service-nav">
+                    @if (User.IsInRole(ClinicRoles.Requester))
+                    {
+                        <a asp-controller="Requests" asp-action="Index">My requests</a>
+                        <a asp-controller="Requests" asp-action="Create">New request</a>
+                    }
+                    @if (User.IsInRole(ClinicRoles.Administrator))
+                    {
+                        <a asp-controller="Admin" asp-action="Index">All requests</a>
+                    }
+                    <form asp-controller="Account" asp-action="SignOutCurrentUser" method="post">
+                        <button type="submit" class="sign-out">Sign out</button>
+                    </form>
+                </nav>
+            }
+        </div>
+    </header>
+    <main id="main" tabindex="-1" class="shell main-content">
+        @if (TempData["Success"] is string success)
+        {
+            <p class="notice notice-success" role="status">@success</p>
+        }
+        @if (TempData["Warning"] is string warning)
+        {
+            <p class="notice notice-warning" role="status">@warning</p>
+        }
+        @RenderBody()
+    </main>
+    <footer class="service-footer">
+        <div class="shell">Midlands Partnership University NHS Foundation Trust · Practical exercise</div>
+    </footer>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

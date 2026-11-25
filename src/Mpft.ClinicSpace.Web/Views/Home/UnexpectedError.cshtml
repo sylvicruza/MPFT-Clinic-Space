@@ -1,0 +1,9 @@
+@model ErrorViewModel
+@{ ViewData["Title"] = "Something went wrong"; }
+<h1>Something went wrong</h1>
+<p>Return to Clinic Space and check your request before trying the action again.</p>
+@if (Model.ShowRequestId)
+{
+    <p><strong>Reference:</strong> <code>@Model.RequestId</code></p>
+}
+<a asp-controller="Home" asp-action="Index">Return to Clinic Space</a>

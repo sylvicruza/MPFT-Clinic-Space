@@ -1,0 +1,19 @@
+@model RequestDetails
+@{ ViewData["Title"] = $"Review request #{Model.Id}"; }
+<a class="back-link" asp-action="Index">Back to all requests</a>
+<div class="page-heading">
+    <h1>Review request #@Model.Id</h1>
+    <partial name="_RequestStatus" model="Model.Status" />
+</div>
+<partial name="_RequestDetails" model="Model" />
+@if (Model.Status == RequestStatus.Submitted)
+{
+    <section class="panel decision-panel">
+        <h2>Record a decision</h2>
+        <p>The decision is final and generates an email for the requester.</p>
+        <form asp-action="Decide" asp-route-id="@Model.Id" method="post" class="button-row">
+            <button class="btn btn-primary" type="submit" name="outcome" value="accept">Accept request</button>
+            <button class="btn btn-outline-danger" type="submit" name="outcome" value="reject">Reject request</button>
+        </form>
+    </section>
+}

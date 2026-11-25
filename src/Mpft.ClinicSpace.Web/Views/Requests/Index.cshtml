@@ -1,0 +1,20 @@
+@model IReadOnlyList<RequestSummary>
+@{ ViewData["Title"] = "My requests"; }
+<div class="page-heading">
+    <div>
+        <h1>My requests</h1>
+        <p class="intro">View your clinical space requests and their decisions.</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Create">New request</a>
+</div>
+@if (Model.Count == 0)
+{
+    <div class="panel">
+        <h2>You have no requests yet</h2>
+        <p class="mb-0">Use New request to ask for clinical space.</p>
+    </div>
+}
+else
+{
+    <partial name="_RequestTable" model="@(new RequestTableViewModel(Model))" />
+}

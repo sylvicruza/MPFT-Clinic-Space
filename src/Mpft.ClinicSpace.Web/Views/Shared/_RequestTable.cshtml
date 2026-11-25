@@ -1,0 +1,52 @@
+@model RequestTableViewModel
+@{
+    var isAdmin = Model.AdminSort.HasValue;
+    var submissionOrder = Model.AdminSort switch
+    {
+        RequestSort.NewestSubmitted => "descending",
+        RequestSort.OldestSubmitted => "ascending",
+        _ => null
+    };
+}
+<div class="table-frame" role="region" aria-label="Clinical space requests" tabindex="0">
+    <table class="table request-table">
+        <caption class="visually-hidden">@(isAdmin ? "Administrator request results" : "My clinical space requests")</caption>
+        <thead>
+            <tr>
+                <th scope="col">Reference</th>
+                @if (isAdmin)
+                {
+                    <th scope="col">Requester</th>
+                }
+                <th scope="col">Building</th>
+                <th scope="col" aria-sort="@(Model.AdminSort == RequestSort.EarliestStart ? "ascending" : null)">Requested start</th>
+                @if (isAdmin)
+                {
+                    <th scope="col" aria-sort="@submissionOrder">Submitted</th>
+                    <th scope="col">Last updated</th>
+                }
+                <th scope="col">Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var request in Model.Requests)
+            {
+                <tr>
+                    <th scope="row"><a asp-action="Details" asp-route-id="@request.Id">Request #@request.Id</a></th>
+                    @if (isAdmin)
+                    {
+                        <td>@request.RequesterName</td>
+                    }
+                    <td>@request.BuildingName</td>
+                    <td><partial name="_ClinicTimestamp" model="request.StartsUtc" /></td>
+                    @if (isAdmin)
+                    {
+                        <td><partial name="_ClinicTimestamp" model="request.SubmittedUtc" /></td>
+                        <td><partial name="_ClinicTimestamp" model="request.LastUpdatedUtc" /></td>
+                    }
+                    <td><partial name="_RequestStatus" model="request.Status" /></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

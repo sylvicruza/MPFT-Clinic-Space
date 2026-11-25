@@ -1,0 +1,43 @@
+@model RequestDetails
+<div class="detail-grid">
+    <section class="panel">
+        <h2>Location and timing</h2>
+        <dl class="summary">
+            <div><dt>Region</dt><dd>@Model.Region</dd></div>
+            <div><dt>Site</dt><dd>@Model.Site</dd></div>
+            <div><dt>Building</dt><dd>@Model.Building</dd></div>
+            <div><dt>Start</dt><dd><partial name="_ClinicTimestamp" model="Model.StartsUtc" /></dd></div>
+            <div><dt>End</dt><dd><partial name="_ClinicTimestamp" model="Model.EndsUtc" /></dd></div>
+        </dl>
+    </section>
+    <section class="panel">
+        <h2>Requester and budget</h2>
+        <dl class="summary">
+            <div><dt>Requester</dt><dd>@Model.RequesterName</dd></div>
+            <div><dt>Requester email</dt><dd>@Model.RequesterEmail</dd></div>
+            <div><dt>Cost code</dt><dd>@Model.CostCode</dd></div>
+            <div><dt>Budget holder</dt><dd>@Model.BudgetHolderName</dd></div>
+            <div><dt>Budget holder email</dt><dd>@Model.BudgetHolderEmail</dd></div>
+        </dl>
+    </section>
+    <section class="panel">
+        <h2>Space requirements</h2>
+        <dl class="summary">
+            <div><dt>Sink</dt><dd>@(Model.RequiresSink ? "Yes" : "No")</dd></div>
+            <div><dt>Clinical couch</dt><dd>@(Model.RequiresClinicalCouch ? "Yes" : "No")</dd></div>
+            <div><dt>Additional requirements</dt><dd class="preserve-lines">@(Model.AdditionalRequirements ?? "None")</dd></div>
+        </dl>
+    </section>
+    <section class="panel">
+        <h2>Request history</h2>
+        <dl class="summary">
+            <div><dt>Submitted</dt><dd><partial name="_ClinicTimestamp" model="Model.SubmittedUtc" /></dd></div>
+            <div><dt>Last updated</dt><dd><partial name="_ClinicTimestamp" model="Model.LastUpdatedUtc" /></dd></div>
+            <div><dt>Terms</dt><dd>Accepted at submission (@Model.TermsVersion)</dd></div>
+            @if (Model.DecidedByName is { } name)
+            {
+                <div><dt>Decided by</dt><dd>@name</dd></div>
+            }
+        </dl>
+    </section>
+</div>
