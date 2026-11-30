@@ -195,7 +195,3 @@ The **Users** worksheet supplied names, email addresses and roles for
 an Identity password hash. The **Buildings** worksheet was grouped by region
 and then by site to produce
 [locations.json](src/Mpft.ClinicSpace.Web/Data/Seed/locations.json).
-
-AI also assisted with implementation, tests and documentation. The solution
-was checked with a clean-clone build, 15 automated tests and a browser
-walkthrough of the requester and administrator workflows.
